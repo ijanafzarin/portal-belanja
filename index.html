@@ -1,0 +1,88 @@
+<!doctype html><html lang="ms"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Portal Belanja</title>
+<meta name="claude:search" content="Dashboard perbelanjaan harian dalam RM. Masukkan gaji bulanan, komitmen, belanja harian dan lain-lain, kemudian lihat baki dan carta. Penjejak bajet peribadi.">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1d2030;--mut:#73788a;--line:#e8e9ef;--o:#f26b38;--l:#cfa8f5;--c:#f6d3a6;--sel:#e3eeff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14151c;--card:#1d1f29;--ink:#eef0f6;--mut:#9ba0b3;--line:#2e3140;--sel:#27344d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#14151c;--card:#1d1f29;--ink:#eef0f6;--mut:#9ba0b3;--line:#2e3140;--sel:#27344d;color-scheme:dark}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:14px 'Plus Jakarta Sans',system-ui,sans-serif}
+.app{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}
+nav{background:var(--card);border-right:1px solid var(--line);padding:20px 12px;display:flex;flex-direction:column;gap:4px}
+nav b{font-size:18px;padding:0 10px 18px}nav a{padding:10px;border-radius:8px;color:var(--ink);text-decoration:none}nav a:hover{background:var(--sel)}
+main{padding:20px;display:grid;gap:14px;align-content:start}
+header,.row{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0;scroll-margin-top:12px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}.g2{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.num{font-size:28px;font-weight:800;margin:8px 0 2px}small{color:var(--mut)}h2{font-size:15px}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+button{cursor:pointer}button.p{background:var(--o);border-color:var(--o);color:#fff;font-weight:600}
+form{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}form input{flex:1 1 120px}
+table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-top:1px solid var(--line);overflow-wrap:anywhere}td.r{text-align:right;white-space:nowrap}
+.bars{display:flex;align-items:flex-end;gap:6px;height:180px;margin-top:14px}.m{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:6px;font-size:11px;color:var(--mut)}
+.m div{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}.m i{width:30%;max-width:9px;border-radius:5px}
+.don{width:170px;height:170px;border-radius:50%;margin:16px auto;display:grid;place-items:center}.don span{width:122px;height:122px;border-radius:50%;background:var(--card);display:grid;place-content:center;text-align:center;font-weight:800}
+.k{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 10px}
+@media(max-width:760px){.app,.g2{grid-template-columns:minmax(0,1fr)}nav{flex-direction:row;overflow-x:auto;padding:8px}nav b{display:none}nav a{white-space:nowrap}main{padding:12px}}
+</style></head><body><div class="app">
+<nav><b>Portal Belanja</b><a href="#utama">Utama</a><a href="#komitmen">Komitmen bulanan</a><a href="#harian">Belanja harian</a><a href="#lain">Lain-lain</a></nav>
+<main id="utama">
+<header><div><h1>Dashboard saya</h1><small id="st" role="status">Memuatkan…</small></div><input type="month" id="bln" aria-label="Pilih bulan"></header>
+<div class="g3">
+<div class="card">Gaji bulanan (RM)<form id="fg"><input id="gaji" type="number" min="0" step="0.01" placeholder="0.00" aria-label="Gaji bulanan" required><button class="p">Simpan gaji</button></form></div>
+<div class="card">Jumlah belanja<div class="num" id="jum"></div><small id="pct"></small></div>
+<div class="card">Baki<div class="num" id="baki"></div><small id="hari"></small></div>
+</div>
+<div class="g2">
+<div class="card"><h2>Belanja ikut bulan</h2><small><i class="k" style="background:var(--o)"></i>Harian<i class="k" style="background:var(--l)"></i>Komitmen<i class="k" style="background:var(--c)"></i>Lain-lain</small><div class="bars" id="bars"></div></div>
+<div class="card"><h2>Pecahan bulan ini</h2><div class="don" id="don"><span id="dt"></span></div><small id="leg"></small></div>
+</div>
+<div id="sec" style="display:grid;gap:14px"></div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),rm=n=>(n<0?'-':'')+'RM '+Math.abs(n).toLocaleString('ms-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const S={komitmen:['Komitmen bulanan','cth. sewa rumah, kereta, bil'],harian:['Belanja harian','cth. makan tengah hari, minyak'],lain:['Lain-lain','cth. hadiah, baiki kereta']};
+const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+let data={},col=null,ready=false;$('bln').value=today.slice(0,7);
+const month=()=>data[$('bln').value]||{gaji:0,komitmen:[],harian:[],lain:[]};
+const total=(m,k)=>(m&&m[k]||[]).reduce((a,x)=>a+x.amt,0);
+for(const k in S){
+ const e=document.createElement('section');e.className='card';e.id=k;
+ e.innerHTML=`<div class="row"><h2>${S[k][0]}</h2><b id="t_${k}"></b></div><form><input type="date" required aria-label="Tarikh"><input placeholder="${S[k][1]}" maxlength="60" required aria-label="Perkara"><input type="number" min="0.01" step="0.01" placeholder="RM" required aria-label="Jumlah"><button class="p">Tambah</button></form>${k=='komitmen'?'<button id="salin" hidden>Salin komitmen bulan lepas</button>':''}<table><tbody id="b_${k}"></tbody></table>`;
+ $('sec').append(e);
+ const f=e.querySelector('form'),[d,n,a]=f.querySelectorAll('input');d.value=today;
+ f.onsubmit=ev=>{ev.preventDefault();if(!ready)return;const key=d.value.slice(0,7);$('bln').value=key;const m=structuredClone(month());m[k].push({d:d.value,n:n.value.trim(),amt:+a.value});save(key,m);n.value=a.value=''};
+}
+const prevKey=()=>{let[y,m]=$('bln').value.split('-').map(Number);if(!--m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
+$('salin').onclick=()=>{const key=$('bln').value,m=structuredClone(month());m.komitmen=data[prevKey()].komitmen.map(x=>({...x,d:key+'-01'}));save(key,m)};
+$('fg').onsubmit=e=>{e.preventDefault();if(!ready)return;const m=structuredClone(month());m.gaji=+$('gaji').value;save($('bln').value,m)};
+$('bln').onchange=()=>{if(!$('bln').value)$('bln').value=today.slice(0,7);$('gaji').value=month().gaji||'';render()};
+let queue=Promise.resolve();
+function save(key,m){data[key]=m;render();queue=queue.then(async()=>{try{
+ if(col)await col.doc(key).set(m);else localStorage.setItem('belanja',JSON.stringify(data));
+ $('st').textContent=col?'Disimpan':'Disimpan pada peranti ini sahaja'}catch(e){$('st').textContent='Gagal disimpan. Cuba masukkan semula.'}})}
+function render(){
+ const m=month(),v=['harian','komitmen','lain'].map(k=>total(m,k)),sum=v[0]+v[1]+v[2],baki=m.gaji-sum;
+ $('jum').textContent=rm(sum);$('pct').textContent=m.gaji?Math.round(sum/m.gaji*100)+'% daripada gaji':'Masukkan gaji untuk lihat peratus';
+ $('baki').textContent=rm(baki);$('baki').style.color=baki<0?'var(--o)':'';
+ const[y,mo]=$('bln').value.split('-').map(Number),left=$('bln').value==today.slice(0,7)?new Date(y,mo,0).getDate()-now.getDate()+1:0;
+ $('hari').textContent=baki<0?'Belanja melebihi gaji':left&&m.gaji?rm(baki/left)+' sehari untuk '+left+' hari lagi':'';
+ const max=Math.max(1,...Object.values(data).flatMap(x=>['harian','komitmen','lain'].map(k=>total(x,k))));
+ $('bars').innerHTML='Jan Feb Mac Apr Mei Jun Jul Ogo Sep Okt Nov Dis'.split(' ').map((l,i)=>{const x=data[y+'-'+String(i+1).padStart(2,'0')];return`<div class="m"><div>${[['harian','o'],['komitmen','l'],['lain','c']].map(([k,c])=>`<i title="${rm(total(x,k))}" style="height:${total(x,k)/max*100}%;background:var(--${c})"></i>`).join('')}</div>${l}</div>`}).join('');
+ let p=0;$('don').style.background=sum?`conic-gradient(${['o','l','c'].map((c,i)=>`var(--${c}) ${p}% ${p+=v[i]/sum*100}%`)})`:'var(--line)';
+ $('dt').textContent=rm(sum);$('leg').textContent=`Harian ${rm(v[0])}, komitmen ${rm(v[1])}, lain-lain ${rm(v[2])}`;
+ for(const k in S){const b=$('b_'+k);b.textContent='';$('t_'+k).textContent=rm(total(m,k));
+  if(!m[k].length)b.insertRow().insertCell().textContent='Belum ada rekod. Isi borang di atas untuk mula.';
+  m[k].map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)).forEach(([x,i])=>{const r=b.insertRow();[x.d.split('-').reverse().join('/'),x.n,rm(x.amt)].forEach(t=>r.insertCell().textContent=t);r.cells[2].className='r';
+   const del=document.createElement('button');del.textContent='Padam';del.onclick=()=>{if(del.textContent=='Padam'){del.textContent='Sahkan';return}const c=structuredClone(month());c[k].splice(i,1);save($('bln').value,c)};const c=r.insertCell();c.className='r';c.append(del)})}
+ $('salin').hidden=!(ready&&!m.komitmen.length&&data[prevKey()]?.komitmen.length)}
+function done(){ready=true;$('gaji').value=month().gaji||'';$('st').textContent=col?'Rekod peribadi anda':'Disimpan pada peranti ini sahaja';render()}
+render();
+(async()=>{
+ const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
+ if(db&&id){col=db.collection('data/users/'+id);
+  let first=true;col.onSnapshot(s=>{s.docs.forEach(d=>data[d.id]=structuredClone(d.data()));if(first){first=false;done()}else render()},()=>$('st').textContent='Rekod tidak dapat dimuatkan. Buka semula halaman.')}
+ else{try{data=JSON.parse(localStorage.getItem('belanja'))||{}}catch(e){}done()}
+})();
+</script></body></html>
