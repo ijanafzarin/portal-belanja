@@ -39,6 +39,7 @@ table{width:100%;border-collapse:collapse}td{padding:9px 4px;border-top:1px soli
 <div class="card"><h2>Belanja ikut bulan</h2><small><i class="k" style="background:var(--o)"></i>Harian<i class="k" style="background:var(--l)"></i>Komitmen<i class="k" style="background:var(--c)"></i>Lain-lain<i class="k" style="background:var(--s)"></i>Simpanan</small><div class="bars" id="bars"></div></div>
 <div class="card"><h2>Pecahan bulan ini</h2><div class="don" id="don"><span id="dt"></span></div><small id="leg"></small></div>
 </div>
+<div class="card"><button id="eks">Muat turun sandaran</button><label id="imp" hidden>Import sandaran <input type="file" id="fail" accept=".json"></label></div>
 <div id="sec" style="display:grid;gap:14px"></div>
 </main></div>
 <script>
@@ -60,9 +61,15 @@ $('salin').onclick=()=>{const key=$('bln').value,m=structuredClone(month());m.ko
 $('fg').onsubmit=e=>{e.preventDefault();if(!ready)return;const m=structuredClone(month());m.gaji=+$('gaji').value;save($('bln').value,m)};
 $('bln').onchange=()=>{if(!$('bln').value)$('bln').value=today.slice(0,7);$('gaji').value=month().gaji||'';render()};
 let queue=Promise.resolve();
-function save(key,m){data[key]=m;render();queue=queue.then(async()=>{try{
- if(col)await col.doc(key).set(m);else localStorage.setItem('belanja',JSON.stringify(data));
- $('st').textContent=col?'Disimpan':'Disimpan pada peranti ini sahaja'}catch(e){$('st').textContent='Gagal disimpan. Cuba masukkan semula.'}})}
+const gs=window.google&&google.script;
+const run=(fn,...a)=>new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+document.querySelectorAll('nav a').forEach(a=>a.onclick=e=>{e.preventDefault();$(a.hash.slice(1)).scrollIntoView()});
+$('eks').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='sandaran-belanja.json';a.click()};
+$('fail').onchange=async e=>{const f=e.target.files[0];if(!f||!ready)return;try{const baru=JSON.parse(await f.text());let n=0;for(const k in baru)if(/^\d{4}-\d{2}$/.test(k)&&!data[k]){save(k,baru[k]);n++}alert(n+' bulan diimport. Bulan yang sudah ada tidak diubah. Tunggu status Disimpan.')}catch(x){alert('Fail sandaran tidak dapat dibaca.')}e.target.value=''};
+function save(key,m){data[key]=m;render();queue=queue.then(async()=>{
+ if(gs){$('imp').hidden=false;try{data=await run('muat');done()}catch(e){$('st').textContent='Google Sheet tidak dapat dibaca. Muat semula halaman.'}return}try{
+ if(gs)await run('simpan',key,m);else if(col)await col.doc(key).set(m);else localStorage.setItem('belanja',JSON.stringify(data));
+ $('st').textContent=gs?'Disimpan ke Google Sheet':col?'Disimpan':'Disimpan pada peranti ini sahaja'}catch(e){$('st').textContent='Gagal disimpan. Cuba masukkan semula.'}})}
 function render(){
  const m=month(),v=['harian','komitmen','lain'].map(k=>total(m,k)),sum=v[0]+v[1]+v[2],sv=total(m,'simpan'),baki=m.gaji-sum-sv,all=sum+sv;
  $('kumpul').textContent=rm(Object.values(data).reduce((a,x)=>a+total(x,'simpan'),0));$('sbln').textContent=rm(sv)+' bulan ini'+(m.gaji?', '+Math.round(sv/m.gaji*100)+'% daripada gaji':'');
@@ -79,7 +86,7 @@ function render(){
   m[k].map((x,i)=>[x,i]).sort((a,b)=>b[0].d.localeCompare(a[0].d)).forEach(([x,i])=>{const r=b.insertRow();[x.d.split('-').reverse().join('/'),x.n,rm(x.amt)].forEach(t=>r.insertCell().textContent=t);r.cells[2].className='r';
    const del=document.createElement('button');del.textContent='Padam';del.onclick=()=>{if(del.textContent=='Padam'){del.textContent='Sahkan';return}const c=structuredClone(month());c[k].splice(i,1);save($('bln').value,c)};const c=r.insertCell();c.className='r';c.append(del)})}
  $('salin').hidden=!(ready&&!m.komitmen.length&&data[prevKey()]?.komitmen.length)}
-function done(){ready=true;$('gaji').value=month().gaji||'';$('st').textContent=col?'Rekod peribadi anda':'Disimpan pada peranti ini sahaja';render()}
+function done(){ready=true;$('gaji').value=month().gaji||'';$('st').textContent=gs?'Disambung ke Google Sheet':col?'Rekod peribadi anda':'Disimpan pada peranti ini sahaja';render()}
 render();
 (async()=>{
  const c=window.claude,db=c&&await c.use('db'),user=c&&await c.use('user'),id=user&&await user.id();
