@@ -300,12 +300,16 @@ async function daftarBiometrik() {
   btn.disabled = true;
   setMsg('Sila imbas Cap Jari atau Face ID anda…');
   try {
+    if (!window.isSecureContext) {
+      throw new Error('WebAuthn memerlukan HTTPS (secure context).');
+    }
+    const rpId = location.hostname || 'localhost';
     // Jana userId baharu secara tempatan supaya pendaftaran WebAuthn tidak ralat
     const userId = crypto.getRandomValues(new Uint8Array(16));
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name: 'DuitKu', id: location.hostname },
+        rp: { name: 'DuitKu', id: rpId },
         user: { id: userId, name: 'pengguna@duitku', displayName: 'Pengguna DuitKu' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
         authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
@@ -316,7 +320,36 @@ async function daftarBiometrik() {
     setMsg('Biometrik berjaya diaktifkan!', 'ok');
     setTimeout(() => bukaAplikasi({ mode: 'bio' }), 400);
   } catch (err) {
-    setMsg('Pendaftaran biometrik dibatalkan atau tidak disokong pada peranti ini.', 'err');
+    const butiran = (err && (err.message || err.name)) ? ` (${err.name || 'Ralat'}: ${err.message})` : '';
+    setMsg('Pendaftaran biometrik dibatalkan atau tidak disokong pada peranti ini.' + butiran, 'err');
+    goncang();
+  } finally { btn.disabled = false; }
+}
+
+async function sahkanBiometrik() {
+  if (!cfg || !cfg.credId) return;
+  const btn = $('btnBioUnlock');
+  btn.disabled = true;
+  setMsg('Sila sahkan dengan Cap Jari / Face ID…');
+  try {
+    if (!window.isSecureContext) {
+      throw new Error('WebAuthn memerlukan HTTPS (secure context).');
+    }
+    const rpId = location.hostname || 'localhost';
+    await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rpId,
+        allowCredentials: [{ id: fromB64(cfg.credId), type: 'public-key', transports: ['internal'] }],
+        userVerification: 'required',
+        timeout: 60000
+      }
+    });
+    setMsg('Disahkan!', 'ok');
+    bukaAplikasi({ mode: 'bio' });
+  } catch (err) {
+    const butiran = (err && (err.message || err.name)) ? ` (${err.name || 'Ralat'}: ${err.message})` : '';
+    setMsg('Pengesahan dibatalkan. Tekan butang di atas untuk cuba lagi.' + butiran, 'err');
     goncang();
   } finally { btn.disabled = false; }
 }
