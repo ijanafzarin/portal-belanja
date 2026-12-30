@@ -232,7 +232,7 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   <div class="notice-card">
     <h2>✅ Kunci Biometrik Berjaya Dibuka!</h2>
     <p>Untuk menyambungkan halaman ini ke aplikasi <b>Portal Belanja</b> anda, gantikan nilai <code>APPS_SCRIPT_URL</code> dalam kod <code>index.html</code> GitHub anda dengan pautan <b>Web App URL</b> dari Google Apps Script:</p>
-    <code>const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKD3W5af3tc_bgbvDaPnNuo7f00FRrobQfBXoaZNTnNHkeyyA70yUmKWnwW6pun8Sv/exec';</code>
+    <code>const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/.../exec';</code>
     <button type="button" class="bio-btn" id="btnTestLock">🔒 Uji Kunci Semula</button>
   </div>
 </div>
@@ -451,13 +451,14 @@ async function prosesPin() {
 function bukaAplikasi() {
   unlocked = true;
   $('lockScreen').hidden = true;
-  const sudahSetUrl = APPS_SCRIPT_URL && !APPS_SCRIPT_URL.includes('MASUKKAN_URL');
+  const url = String(APPS_SCRIPT_URL || '').trim();
+  const sudahSetUrl = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(url);
   if (sudahSetUrl) {
     $('setupNotice').hidden = true;
     $('appWrap').hidden = false;
     $('quickLock').hidden = false;
     if (!$('appFrame').src || $('appFrame').src === 'about:blank') {
-      $('appFrame').src = APPS_SCRIPT_URL;
+      $('appFrame').src = url;
     }
   } else {
     $('appWrap').hidden = true;
