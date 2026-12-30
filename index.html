@@ -259,6 +259,14 @@ async function sokongBiometrik() {
   } catch (e) { return false; }
 }
 
+function ialahTelefon() {
+  if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+    return navigator.userAgentData.mobile;
+  }
+  return /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+    || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && window.innerWidth <= 900);
+}
+
 function bacaCfg() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; }
 }
@@ -343,7 +351,8 @@ function bukaAplikasi() {
     $('setupNotice').hidden = true;
     $('appWrap').hidden = false;
     $('quickLock').hidden = false;
-    if (!$('appFrame').src || $('appFrame').src === 'about:blank') $('appFrame').src = url;
+    const src = url + (url.includes('?') ? '&' : '?') + 'bio=1';
+    if (!$('appFrame').src || $('appFrame').src === 'about:blank') $('appFrame').src = src;
   } else {
     $('appWrap').hidden = true;
     $('quickLock').hidden = true;
@@ -354,6 +363,13 @@ function bukaAplikasi() {
 async function kunciAplikasi(autoPromptBio = false) {
   unlocked = false;
   $('setupNotice').hidden = true; $('appWrap').hidden = true; $('quickLock').hidden = true; $('lockScreen').hidden = false;
+
+  // Di website (desktop), terus buka aplikasi dengan log masuk username & password asal
+  if (!ialahTelefon()) {
+    bukaAplikasi();
+    return;
+  }
+
   cfg = bacaCfg();
   if (cfg && cfg.credId) {
     $('subTajuk').textContent = 'Sahkan Cap Jari / Face ID untuk meneruskan';
