@@ -300,6 +300,8 @@ async function daftarBiometrik() {
   btn.disabled = true;
   setMsg('Sila imbas Cap Jari atau Face ID anda…');
   try {
+    // Jana userId baharu secara tempatan supaya pendaftaran WebAuthn tidak ralat
+    const userId = crypto.getRandomValues(new Uint8Array(16));
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -312,7 +314,7 @@ async function daftarBiometrik() {
     });
     simpanCfg({ credId: toB64(cred.rawId) });
     setMsg('Biometrik berjaya diaktifkan!', 'ok');
-    setTimeout(bukaAplikasi, 400);
+    setTimeout(() => bukaAplikasi({ mode: 'bio' }), 400);
   } catch (err) {
     setMsg('Pendaftaran biometrik dibatalkan atau tidak disokong pada peranti ini.', 'err');
     goncang();
@@ -335,14 +337,14 @@ async function sahkanBiometrik() {
       }
     });
     setMsg('Disahkan!', 'ok');
-    bukaAplikasi();
+    bukaAplikasi({ mode: 'bio' });
   } catch (err) {
     setMsg('Pengesahan dibatalkan. Tekan butang di atas untuk cuba lagi.', 'err');
     goncang();
   } finally { btn.disabled = false; }
 }
 
-function bukaAplikasi() {
+function bukaAplikasi(opts = { mode: 'manual' }) {
   unlocked = true;
   $('lockScreen').hidden = true;
   const url = String(APPS_SCRIPT_URL || '').trim();
@@ -351,8 +353,10 @@ function bukaAplikasi() {
     $('setupNotice').hidden = true;
     $('appWrap').hidden = false;
     $('quickLock').hidden = false;
-    const src = url + (url.includes('?') ? '&' : '?') + 'bio=1';
-    if (!$('appFrame').src || $('appFrame').src === 'about:blank') $('appFrame').src = src;
+    const sep = url.includes('?') ? '&' : '?';
+    // Laluan 1 (telefon biometrik): bio=1 untuk terus ke menu utama; Laluan 2 (website): login manual asal
+    const src = opts.mode === 'bio' ? (url + sep + 'bio=1') : url;
+    if ($('appFrame').src !== src) $('appFrame').src = src;
   } else {
     $('appWrap').hidden = true;
     $('quickLock').hidden = true;
@@ -364,12 +368,13 @@ async function kunciAplikasi(autoPromptBio = false) {
   unlocked = false;
   $('setupNotice').hidden = true; $('appWrap').hidden = true; $('quickLock').hidden = true; $('lockScreen').hidden = false;
 
-  // Di website (desktop), terus buka aplikasi dengan log masuk username & password asal
+  // Laluan 2: Di website (desktop), terus ke skrin login username & password asal
   if (!ialahTelefon()) {
-    bukaAplikasi();
+    bukaAplikasi({ mode: 'manual' });
     return;
   }
 
+  // Laluan 1: Di telefon, guna biometrik untuk terus ke menu utama
   cfg = bacaCfg();
   if (cfg && cfg.credId) {
     $('subTajuk').textContent = 'Sahkan Cap Jari / Face ID untuk meneruskan';
@@ -378,19 +383,17 @@ async function kunciAplikasi(autoPromptBio = false) {
     if (autoPromptBio) setTimeout(sahkanBiometrik, 250);
   } else if (await sokongBiometrik()) {
     $('subTajuk').textContent = 'Aktifkan kunci biometrik peranti';
-    setMsg('Gunakan Cap Jari atau Face ID, atau pilih masuk tanpa biometrik.');
+    setMsg('Gunakan Cap Jari atau Face ID untuk terus ke menu utama.');
     paparView('setupBio');
   } else {
-    // Jika tiada biometrik pada peranti/pelayar, terus buka aplikasi (yang mempunyai log masuk user & password sendiri)
-    bukaAplikasi();
+    bukaAplikasi({ mode: 'manual' });
   }
 }
 
 $('btnBioUnlock').onclick = sahkanBiometrik;
 $('btnRegBio').onclick = daftarBiometrik;
-// Masuk tanpa biometrik terus buka aplikasi (login nama & kata laluan di dalam aplikasi)
-$('btnSkipBio').onclick = bukaAplikasi;
-$('btnToLogin').onclick = bukaAplikasi;
+$('btnSkipBio').onclick = () => bukaAplikasi({ mode: 'manual' });
+$('btnToLogin').onclick = () => bukaAplikasi({ mode: 'manual' });
 $('quickLock').onclick = () => kunciAplikasi(false);
 $('btnTestLock').onclick = () => kunciAplikasi(false);
 $('btnReset').onclick = () => { $('modal').hidden = false; };
