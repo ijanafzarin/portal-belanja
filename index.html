@@ -243,7 +243,6 @@ const LOGIN_PASS_SHA256 = ''; // Pilihan: letak hex SHA-256 kata laluan jika mah
 
 const $ = id => document.getElementById(id);
 const STORE_KEY = 'pb_bio_sahaja_v1';
-const AUTH_KEY = 'pb_auth_sahaja_v1';
 let cfg = null, unlocked = false, hiddenAt = 0;
 
 const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -283,45 +282,9 @@ function paparView(nama) {
   $('bioView').style.display = nama === 'bio' ? 'grid' : 'none';
   $('setupBioView').hidden = nama !== 'setupBio';
   $('setupBioView').style.display = nama === 'setupBio' ? 'grid' : 'none';
-  $('loginView').hidden = nama !== 'login';
-  $('loginView').style.display = nama === 'login' ? 'grid' : 'none';
-  $('btnBackBio').hidden = !(cfg && cfg.credId);
+  $('loginView').hidden = true;
+  $('loginView').style.display = 'none';
   $('btnReset').hidden = !(cfg && cfg.credId);
-}
-
-async function sha256Hex(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-async function sahkanLogin(nama, laluan) {
-  const u = String(nama || '').trim();
-  const p = String(laluan || '');
-  if (!u || !p) {
-    setMsg('Sila masukkan nama dan kata laluan.', 'err');
-    goncang();
-    return;
-  }
-  if (LOGIN_USER_EXPECTED && u.toLowerCase() !== LOGIN_USER_EXPECTED.trim().toLowerCase()) {
-    setMsg('Nama pengguna tidak sepadan.', 'err');
-    goncang();
-    return;
-  }
-  if (LOGIN_PASS_SHA256) {
-    const h = await sha256Hex(p);
-    if (h !== LOGIN_PASS_SHA256.trim().toLowerCase()) {
-      setMsg('Kata laluan salah.', 'err');
-      goncang();
-      return;
-    }
-  }
-  try {
-    const h = await sha256Hex(u.toLowerCase() + ':' + p);
-    localStorage.setItem(AUTH_KEY, JSON.stringify({ user: u, hash: h, at: Date.now() }));
-  } catch (e) {}
-  setMsg('Log masuk berjaya!', 'ok');
-  $('loginPass').value = '';
-  bukaAplikasi();
 }
 
 async function daftarBiometrik() {
@@ -402,47 +365,16 @@ async function kunciAplikasi(autoPromptBio = false) {
     setMsg('Gunakan Cap Jari atau Face ID, atau pilih masuk tanpa biometrik.');
     paparView('setupBio');
   } else {
-    $('subTajuk').textContent = 'Log masuk dengan nama & kata laluan';
-    setMsg('Biometrik tidak disokong pada peranti/pelayar ini.');
-    paparView('login');
+    // Jika tiada biometrik pada peranti/pelayar, terus buka aplikasi (yang mempunyai log masuk user & password sendiri)
+    bukaAplikasi();
   }
 }
 
 $('btnBioUnlock').onclick = sahkanBiometrik;
 $('btnRegBio').onclick = daftarBiometrik;
-$('btnSkipBio').onclick = () => {
-  $('subTajuk').textContent = 'Log masuk dengan nama & kata laluan';
-  setMsg('Masukkan nama dan kata laluan untuk meneruskan.');
-  paparView('login');
-  $('loginUser').focus();
-};
-$('btnToLogin').onclick = () => {
-  $('subTajuk').textContent = 'Log masuk dengan nama & kata laluan';
-  setMsg('Masukkan nama dan kata laluan untuk meneruskan.');
-  paparView('login');
-  $('loginUser').focus();
-};
-$('btnBackBio').onclick = () => {
-  $('subTajuk').textContent = 'Sahkan Cap Jari / Face ID untuk meneruskan';
-  setMsg('');
-  paparView('bio');
-};
-$('btnTogglePass').onclick = () => {
-  const inp = $('loginPass');
-  const show = inp.type === 'password';
-  inp.type = show ? 'text' : 'password';
-  $('btnTogglePass').textContent = show ? 'Sembunyi' : 'Tunjuk';
-};
-$('loginView').onsubmit = async e => {
-  e.preventDefault();
-  const btn = $('btnLoginSubmit');
-  btn.disabled = true;
-  try {
-    await sahkanLogin($('loginUser').value, $('loginPass').value);
-  } finally {
-    btn.disabled = false;
-  }
-};
+// Masuk tanpa biometrik terus buka aplikasi (login nama & kata laluan di dalam aplikasi)
+$('btnSkipBio').onclick = bukaAplikasi;
+$('btnToLogin').onclick = bukaAplikasi;
 $('quickLock').onclick = () => kunciAplikasi(false);
 $('btnTestLock').onclick = () => kunciAplikasi(false);
 $('btnReset').onclick = () => { $('modal').hidden = false; };
