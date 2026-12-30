@@ -61,7 +61,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 .msg.err{color:var(--bad);font-weight:600}
 .msg.ok{color:var(--ok);font-weight:600}
 
-/* Butang Biometrik */
 .bio-btn{
   width:100%;padding:14px 16px;border:0;border-radius:16px;cursor:pointer;
   background:linear-gradient(120deg,#8e1fd0,#d630c4);color:#fff;
@@ -86,7 +85,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 }
 .link-btn:hover{color:var(--o)}
 
-/* Titik PIN & Pad Kekunci */
 .pin-dots{display:flex;justify-content:center;gap:12px;margin:4px 0 2px}
 .dot{
   width:14px;height:14px;border-radius:50%;border:2px solid var(--o);
@@ -109,7 +107,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 #appWrap[hidden]{display:none}
 #appFrame{width:100%;height:100%;border:0;display:block;background:var(--bg)}
 
-/* Butang Kunci Pantas (terapung kecil di sudut bawah kanan) */
 #quickLock{
   position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:15;
   width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;
@@ -135,7 +132,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   padding:10px;font-size:12px;word-break:break-all;color:var(--ink);
 }
 
-/* Dialog Pengesahan Tersuai (tanpa confirm/alert) */
 #modal{
   position:fixed;inset:0;z-index:40;background:#00000066;
   display:grid;place-items:center;padding:18px;
@@ -176,7 +172,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
     <div class="body">
       <div id="statusMsg" class="msg" role="status"></div>
 
-      <!-- Bahagian 1: Buka Kunci dengan Biometrik -->
       <div id="bioView" hidden style="display:grid;gap:10px">
         <button type="button" class="bio-btn" id="btnBioUnlock">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
@@ -185,7 +180,6 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
         <button type="button" class="sec-btn" id="btnToPin">Guna PIN 6 Digit</button>
       </div>
 
-      <!-- Bahagian 2: Pad Kekunci PIN 6 Digit (Daftar atau Buka Kunci) -->
       <div id="pinView" hidden>
         <div class="pin-dots" id="pinDots" aria-label="Ruangan PIN 6 digit">
           <span class="dot"></span><span class="dot"></span><span class="dot"></span>
@@ -209,11 +203,8 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
         </div>
       </div>
 
-      <!-- Bahagian 3: Tawaran Aktifkan Biometrik selepas daftar PIN -->
       <div id="setupBioView" hidden style="display:grid;gap:10px">
-        <button type="button" class="bio-btn" id="btnRegBio">
-          Aktifkan Cap Jari / Face ID
-        </button>
+        <button type="button" class="bio-btn" id="btnRegBio">Aktifkan Cap Jari / Face ID</button>
         <button type="button" class="sec-btn" id="btnSkipBio">Langkau buat masa ini</button>
       </div>
 
@@ -237,12 +228,10 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
   </div>
 </div>
 
-<!-- Butang Kunci Pantas -->
 <button type="button" id="quickLock" hidden title="Kunci aplikasi" aria-label="Kunci aplikasi">
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="3"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
 </button>
 
-<!-- Dialog Pengesahan Tetap Semula -->
 <div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-card">
     <h3 id="modalTitle">Tetapkan semula kunci?</h3>
@@ -255,72 +244,50 @@ html,body{height:100%;width:100%;overflow:hidden;background:var(--bg);color:var(
 </div>
 
 <script>
-// =========================================================================
-// TUKAR PAUTAN DI BAWAH KEPADA URL WEB APP GOOGLE APPS SCRIPT ANDA
-// Contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
-// =========================================================================
-const APPS_SCRIPT_URL = 'MASUKKAN_URL_WEB_APP_APPS_SCRIPT_DI_SINI';
-
-// Kunci automatik jika pengguna keluar dari aplikasi lebih daripada 60 saat
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxKD3W5af3tc_bgbvDaPnNuo7f00FRrobQfBXoaZNTnNHkeyyA70yUmKWnwW6pun8Sv/exec';
 const AUTO_LOCK_MS = 60 * 1000;
 
 const $ = id => document.getElementById(id);
 const STORE_KEY = 'pb_kunci_v1';
-let cfg = null;
-let mode = 'unlock'; // 'setup1' | 'setup2' | 'unlock'
-let pinBuf = '';
-let firstPin = '';
-let unlocked = false;
-let hiddenAt = 0;
+let cfg = null, mode = 'unlock', pinBuf = '', firstPin = '', unlocked = false, hiddenAt = 0;
 
-// Utiliti Base64URL untuk WebAuthn
-const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
-  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const toB64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const fromB64 = str => {
   const s = str.replace(/-/g, '+').replace(/_/g, '/');
   const pad = s.length % 4 ? '='.repeat(4 - (s.length % 4)) : '';
   return Uint8Array.from(atob(s + pad), c => c.charCodeAt(0));
 };
 
-// Semak sokongan biometrik peranti (Cap Jari / Face ID / Windows Hello)
 async function sokongBiometrik() {
   try {
     if (!window.PublicKeyCredential || !navigator.credentials) return false;
     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-  } catch (e) {
-    return false;
-  }
+  } catch (e) { return false; }
 }
 
-// Hash PIN menggunakan SHA-256 + garam peranti
 async function hashPin(pin, salt) {
-  const data = new TextEncoder().encode(salt + ':' + pin);
-  const digest = await crypto.subtle.digest('SHA-256', data);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin));
   return toB64(digest);
 }
 
 function bacaCfg() {
-  try { return JSON.parse(localStorage.getItem(STORE_KEY)); }
-  catch (e) { return null; }
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; }
 }
 function simpanCfg(obj) {
   cfg = obj;
   localStorage.setItem(STORE_KEY, JSON.stringify(obj));
 }
-
 function setMsg(text, jenis = '') {
   const el = $('statusMsg');
   el.textContent = text;
   el.className = 'msg' + (jenis ? ' ' + jenis : '');
 }
-
 function goncang() {
   const b = $('lockBox');
   b.classList.remove('shake');
   void b.offsetWidth;
   b.classList.add('shake');
 }
-
 function paparView(nama) {
   $('bioView').hidden = nama !== 'bio';
   $('bioView').style.display = nama === 'bio' ? 'grid' : 'none';
@@ -330,31 +297,21 @@ function paparView(nama) {
   $('btnReset').hidden = !cfg;
   $('btnPadBio').style.visibility = (cfg && cfg.credId && mode === 'unlock') ? 'visible' : 'hidden';
 }
-
 function kemasDot() {
   const dots = $('pinDots').children;
-  for (let i = 0; i < 6; i++) {
-    dots[i].classList.toggle('on', i < pinBuf.length);
-  }
+  for (let i = 0; i < 6; i++) dots[i].classList.toggle('on', i < pinBuf.length);
 }
 
-// Daftar Biometrik (WebAuthn Platform Authenticator)
 async function daftarBiometrik() {
   setMsg('Sila imbas Cap Jari atau Face ID anda…');
   try {
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
-    const userId = crypto.getRandomValues(new Uint8Array(16));
     const cred = await navigator.credentials.create({
       publicKey: {
-        challenge,
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
         rp: { name: 'Portal Belanja', id: location.hostname },
-        user: { id: userId, name: 'pengguna@portal-belanja', displayName: 'Pengguna Portal Belanja' },
+        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'pengguna@portal-belanja', displayName: 'Pengguna Portal Belanja' },
         pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
-        authenticatorSelection: {
-          authenticatorAttachment: 'platform',
-          userVerification: 'required',
-          residentKey: 'preferred'
-        },
+        authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
         timeout: 60000
       }
     });
@@ -366,17 +323,15 @@ async function daftarBiometrik() {
   }
 }
 
-// Sahkan Biometrik semasa membuka aplikasi
 async function sahkanBiometrik() {
   if (!cfg || !cfg.credId) return;
   const btn = $('btnBioUnlock');
   btn.disabled = true;
   setMsg('Sila sahkan dengan Cap Jari / Face ID…');
   try {
-    const challenge = crypto.getRandomValues(new Uint8Array(32));
     await navigator.credentials.get({
       publicKey: {
-        challenge,
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
         rpId: location.hostname,
         allowCredentials: [{ id: fromB64(cfg.credId), type: 'public-key', transports: ['internal'] }],
         userVerification: 'required',
@@ -388,40 +343,26 @@ async function sahkanBiometrik() {
   } catch (err) {
     setMsg('Pengesahan dibatalkan. Cuba lagi atau guna PIN.', 'err');
     goncang();
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
 }
 
-// Proses input PIN 6 digit
 async function prosesPin() {
   if (mode === 'setup1') {
-    firstPin = pinBuf;
-    pinBuf = '';
-    kemasDot();
-    mode = 'setup2';
+    firstPin = pinBuf; pinBuf = ''; kemasDot(); mode = 'setup2';
     $('subTajuk').textContent = 'Sahkan PIN 6 digit anda';
     setMsg('Masukkan semula PIN yang sama.');
     return;
   }
-
   if (mode === 'setup2') {
     if (pinBuf !== firstPin) {
-      pinBuf = '';
-      kemasDot();
-      goncang();
+      pinBuf = ''; kemasDot(); goncang();
       setMsg('PIN tidak sepadan. Cuba semula.', 'err');
       return;
     }
     const salt = toB64(crypto.getRandomValues(new Uint8Array(12)));
-    const hash = await hashPin(pinBuf, salt);
-    simpanCfg({ salt, hash, credId: '' });
-    pinBuf = '';
-    firstPin = '';
-    kemasDot();
-
-    const adaBio = await sokongBiometrik();
-    if (adaBio) {
+    simpanCfg({ salt, hash: await hashPin(pinBuf, salt), credId: '' });
+    pinBuf = ''; firstPin = ''; kemasDot();
+    if (await sokongBiometrik()) {
       $('subTajuk').textContent = 'Aktifkan kunci lebih pantas';
       setMsg('PIN disimpan! Mahu guna Cap Jari / Face ID juga?', 'ok');
       paparView('setupBio');
@@ -431,35 +372,23 @@ async function prosesPin() {
     }
     return;
   }
-
-  // Mod buka kunci
-  const hash = await hashPin(pinBuf, cfg.salt);
-  if (hash === cfg.hash) {
-    pinBuf = '';
-    kemasDot();
-    setMsg('Berjaya dibuka!', 'ok');
-    bukaAplikasi();
+  if (await hashPin(pinBuf, cfg.salt) === cfg.hash) {
+    pinBuf = ''; kemasDot(); setMsg('Berjaya dibuka!', 'ok'); bukaAplikasi();
   } else {
-    pinBuf = '';
-    kemasDot();
-    goncang();
-    setMsg('PIN salah. Sila cuba lagi.', 'err');
+    pinBuf = ''; kemasDot(); goncang(); setMsg('PIN salah. Sila cuba lagi.', 'err');
   }
 }
 
-// Buka iframe aplikasi Portal Belanja
 function bukaAplikasi() {
   unlocked = true;
   $('lockScreen').hidden = true;
   const url = String(APPS_SCRIPT_URL || '').trim();
-  const sudahSetUrl = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(url);
-  if (sudahSetUrl) {
+  const sah = /^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(url);
+  if (sah) {
     $('setupNotice').hidden = true;
     $('appWrap').hidden = false;
     $('quickLock').hidden = false;
-    if (!$('appFrame').src || $('appFrame').src === 'about:blank') {
-      $('appFrame').src = url;
-    }
+    if (!$('appFrame').src || $('appFrame').src === 'about:blank') $('appFrame').src = url;
   } else {
     $('appWrap').hidden = true;
     $('quickLock').hidden = true;
@@ -467,16 +396,9 @@ function bukaAplikasi() {
   }
 }
 
-// Kunci semula aplikasi
 function kunciAplikasi(autoPromptBio = false) {
-  unlocked = false;
-  pinBuf = '';
-  kemasDot();
-  $('setupNotice').hidden = true;
-  $('appWrap').hidden = true;
-  $('quickLock').hidden = true;
-  $('lockScreen').hidden = false;
-
+  unlocked = false; pinBuf = ''; kemasDot();
+  $('setupNotice').hidden = true; $('appWrap').hidden = true; $('quickLock').hidden = true; $('lockScreen').hidden = false;
   cfg = bacaCfg();
   if (!cfg) {
     mode = 'setup1';
@@ -497,67 +419,33 @@ function kunciAplikasi(autoPromptBio = false) {
   }
 }
 
-// Acara pad kekunci & butang
 $('pad').addEventListener('click', e => {
   const btn = e.target.closest('button[data-n]');
   if (!btn || pinBuf.length >= 6) return;
-  pinBuf += btn.dataset.n;
-  kemasDot();
+  pinBuf += btn.dataset.n; kemasDot();
   if (pinBuf.length === 6) prosesPin();
 });
-$('btnDel').onclick = () => {
-  if (!pinBuf.length) return;
-  pinBuf = pinBuf.slice(0, -1);
-  kemasDot();
-};
+$('btnDel').onclick = () => { if (pinBuf.length) { pinBuf = pinBuf.slice(0, -1); kemasDot(); } };
 $('btnBioUnlock').onclick = sahkanBiometrik;
 $('btnPadBio').onclick = sahkanBiometrik;
-$('btnToPin').onclick = () => {
-  mode = 'unlock';
-  pinBuf = '';
-  kemasDot();
-  $('subTajuk').textContent = 'Masukkan PIN 6 digit anda';
-  setMsg('');
-  paparView('pin');
-};
+$('btnToPin').onclick = () => { mode = 'unlock'; pinBuf = ''; kemasDot(); $('subTajuk').textContent = 'Masukkan PIN 6 digit anda'; setMsg(''); paparView('pin'); };
 $('btnRegBio').onclick = daftarBiometrik;
 $('btnSkipBio').onclick = bukaAplikasi;
 $('quickLock').onclick = () => kunciAplikasi(false);
 $('btnTestLock').onclick = () => kunciAplikasi(false);
-
-// Dialog tetap semula kunci
 $('btnReset').onclick = () => { $('modal').hidden = false; };
 $('modalNo').onclick = () => { $('modal').hidden = true; };
-$('modalYes').onclick = () => {
-  $('modal').hidden = true;
-  localStorage.removeItem(STORE_KEY);
-  cfg = null;
-  kunciAplikasi(false);
-};
+$('modalYes').onclick = () => { $('modal').hidden = true; localStorage.removeItem(STORE_KEY); cfg = null; kunciAplikasi(false); };
 
-// Sokongan papan kekunci fizikal (untuk desktop/komputer riba)
 window.addEventListener('keydown', e => {
   if ($('lockScreen').hidden || $('pinView').hidden || !$('modal').hidden) return;
-  if (/^[0-9]$/.test(e.key) && pinBuf.length < 6) {
-    pinBuf += e.key;
-    kemasDot();
-    if (pinBuf.length === 6) prosesPin();
-  } else if (e.key === 'Backspace' && pinBuf.length) {
-    pinBuf = pinBuf.slice(0, -1);
-    kemasDot();
-  }
+  if (/^[0-9]$/.test(e.key) && pinBuf.length < 6) { pinBuf += e.key; kemasDot(); if (pinBuf.length === 6) prosesPin(); }
+  else if (e.key === 'Backspace' && pinBuf.length) { pinBuf = pinBuf.slice(0, -1); kemasDot(); }
 });
-
-// Kunci automatik apabila aplikasi ditinggalkan lebih daripada AUTO_LOCK_MS
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    hiddenAt = Date.now();
-  } else if (unlocked && hiddenAt && (Date.now() - hiddenAt > AUTO_LOCK_MS)) {
-    kunciAplikasi(true);
-  }
+  if (document.hidden) hiddenAt = Date.now();
+  else if (unlocked && hiddenAt && (Date.now() - hiddenAt > AUTO_LOCK_MS)) kunciAplikasi(true);
 });
-
-// Mulakan skrin kunci semasa halaman dibuka
 window.onload = () => kunciAplikasi(true);
 </script>
 </body>
