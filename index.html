@@ -8,3 +8,23 @@
 <link rel="apple-touch-icon" href="icon-192.png?v=5">
 <style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%;display:block}</style>
 <iframe title="DuitKu" src="https://script.google.com/macros/s/AKfycbxKD3W5af3tc_bgbvDaPnNuo7f00FRrobQfBXoaZNTnNHkeyyA70yUmKWnwW6pun8Sv/exec"></iframe>
+<div id="keluar" hidden style="position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px;font:16px system-ui,sans-serif">
+  <div style="background:#fff;color:#1d2030;border-radius:22px;padding:22px;max-width:320px;text-align:center">
+    <p id="soalan">Anda Pasti Untuk Keluar Dari Aplikasi?</p>
+    <button id="ya" style="width:100%;padding:13px;margin-top:8px;border:0;border-radius:30px;background:#8e1fd0;color:#fff;font:inherit">Ya, keluar</button>
+    <button id="tidak" style="width:100%;padding:13px;margin-top:8px;border:1px solid #ddd;border-radius:30px;background:#fff;color:#1d2030;font:inherit">Batal</button>
+  </div>
+</div>
+<script>
+const kotak = document.getElementById('keluar'), soalan = document.getElementById('soalan'), ya = document.getElementById('ya');
+const papar = buka => { kotak.style.display = buka ? 'flex' : 'none'; kotak.hidden = !buka; };
+papar(false);
+history.pushState({ duitku: 1 }, '');
+addEventListener('popstate', e => { if (e.state && e.state.duitku) return papar(false); soalan.textContent = 'Anda Pasti Untuk Keluar Dari Aplikasi?'; ya.hidden = false; papar(true); });
+document.getElementById('tidak').onclick = () => { papar(false); history.pushState({ duitku: 1 }, ''); };
+ya.onclick = () => {
+  ya.hidden = true; soalan.textContent = 'Tekan butang kembali sekali lagi untuk keluar.';
+  // Jika tidak jadi keluar, pasang semula pengawal
+  setTimeout(() => { if (!kotak.hidden) { papar(false); history.pushState({ duitku: 1 }, ''); } }, 3000);
+};
+</script>
